@@ -60,7 +60,7 @@ const { title } = Astro.props;
     </style>
   </head>
   <body>
-    <a id="js-back-link" class="back-link" href="/">← 戻る</a>
+    <a id="js-back-link" class="back-link" href={import.meta.env.BASE_URL}>← 戻る</a>
     <div class="reveal">
       <div class="slides">
         <slot />
