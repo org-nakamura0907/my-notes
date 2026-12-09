@@ -109,12 +109,43 @@ ls -l /home
         <li>オプション・引数は省略可能</li>
       </ul>
     </section>
+    <section>
+      <h2>コマンドの表記について</h2>
+      <p>以下のように表記されることもあります</p>
+      <pre><code class="language-bash" data-trim>
+$ ls -l /home
+      </code></pre>
+      <p><code>$</code> はプロンプトを表します。実行時はコピーしないでください</p>
+    </section>
   </section>
 
   <!-- ディレクトリ構造 -->
   <section>
     <section>
       <h2>ディレクトリ構造</h2>
+    </section>
+    <section>
+      <h2>ツリー構造</h2>
+      <p><code>/</code>（ルート）を起点とした階層構造</p>
+      <pre><code class="language-bash" data-trim>
+$ tree -dL 1 /
+/
+├── etc
+├── home
+├── tmp
+├── usr
+└── var
+      </code></pre>
+    </section>
+    <section>
+      <h2>主要ディレクトリ</h2>
+      <ul>
+        <li><code>/home</code> — ユーザーのホームディレクトリ</li>
+        <li><code>/etc</code> — ホスト固有のシステム設定</li>
+        <li><code>/var</code> — ログデータなど可変データファイル</li>
+        <li><code>/tmp</code> — 一時ファイル</li>
+      </ul>
+      <small>参考: <a href="https://www.pathname.com/fhs/" target="_blank">Filesystem Hierarchy Standard</a></small>
     </section>
   </section>
 
