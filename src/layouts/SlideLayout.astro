@@ -1,0 +1,91 @@
+---
+import 'reveal.js/reveal.css';
+import 'reveal.js/theme/black.css';
+import 'reveal.js/plugin/highlight/monokai.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <style is:global>
+      .back-link {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        z-index: 999;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3em;
+        padding: 0.35rem 0.7rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.8rem;
+        text-decoration: none;
+        opacity: 0;
+        transition: opacity 0.2s, background 0.2s, color 0.2s;
+      }
+      .back-link:hover,
+      .back-link:focus-visible {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        outline: none;
+      }
+      /* テーマの uppercase を無効化 */
+      .reveal h1,
+      .reveal h2,
+      .reveal h3 {
+        text-transform: none;
+      }
+      /* スライドにホバーしたときだけ薄く表示 */
+      body:hover .back-link {
+        opacity: 1;
+        color: rgba(255, 255, 255, 0.35);
+      }
+      body:hover .back-link:hover,
+      body:hover .back-link:focus-visible {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.15);
+      }
+    </style>
+  </head>
+  <body>
+    <a id="js-back-link" class="back-link" href="/">← 戻る</a>
+    <div class="reveal">
+      <div class="slides">
+        <slot />
+      </div>
+    </div>
+    <script>
+      import Reveal from 'reveal.js';
+      import RevealHighlight from 'reveal.js/plugin/highlight';
+
+      const deck = new Reveal({
+        plugins: [RevealHighlight],
+        hash: true,
+        slideNumber: true,
+        transition: 'slide',
+      });
+      deck.initialize();
+
+      const backLink = document.getElementById('js-back-link');
+      backLink?.addEventListener('click', (e) => {
+        const referrer = document.referrer;
+        if (referrer && new URL(referrer).origin === location.origin) {
+          e.preventDefault();
+          history.back();
+        }
+      });
+    </script>
+  </body>
+</html>

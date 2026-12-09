@@ -32,6 +32,7 @@
     "pagefind": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "reveal.js": "^6.0.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },

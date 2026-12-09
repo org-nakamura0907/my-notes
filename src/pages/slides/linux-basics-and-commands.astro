@@ -1,0 +1,148 @@
+---
+import SlideLayout from "@/layouts/SlideLayout.astro";
+---
+
+<SlideLayout title="Linux入門と基本コマンド">
+  <!-- タイトルスライド -->
+  <section>
+    <h1>
+      Linux入門と
+      <br />
+      基本コマンド
+    </h1>
+    <small>2026-12-09</small>
+  </section>
+
+  <!-- アジェンダ -->
+  <section>
+    <h2>アジェンダ</h2>
+    <ol>
+      <li>Linuxとは</li>
+      <li>コマンドラインの基本</li>
+      <li>ディレクトリ構造</li>
+      <li>移動と確認</li>
+      <li>ファイル操作</li>
+      <li>パーミッション</li>
+      <li>その他のコマンド</li>
+    </ol>
+  </section>
+
+  <!-- Linuxとは -->
+  <section>
+    <section>
+      <h2>Linuxとは</h2>
+    </section>
+    <section>
+      <h2>狭義のLinux</h2>
+      <p>
+        OSの中核となる<strong>カーネル</strong>のこと
+      </p>
+    </section>
+    <section>
+      <h2>広義のLinux</h2>
+      <p>
+        カーネルに各種ソフトウェアを加えた
+        <strong>ディストリビューション</strong>
+        のこと
+      </p>
+      <p>
+        <small>Ubuntu / Debian / RHEL など</small>
+      </p>
+      <p>
+        本スライドでは<strong>広義のLinux</strong>を扱います
+      </p>
+    </section>
+  </section>
+
+  <!-- コマンドラインの基本 -->
+  <section>
+    <section>
+      <h2>コマンドラインの基本</h2>
+    </section>
+    <section>
+      <h2>コマンドラインの例</h2>
+      <pre><code class="language-bash" data-trim>
+user@host:~$ ls -l /home
+total 4
+drwx------ 17 user user 4096 Dec  9 22:47 user
+      </code></pre>
+    </section>
+    <section>
+      <h2>プロンプトの読み方</h2>
+      <pre><code class="language-bash" data-trim>
+user@host:~$
+      </code></pre>
+      <ul>
+        <li>
+          <code>user</code> — ユーザー名
+        </li>
+        <li>
+          <code>host</code> — ホスト名
+        </li>
+        <li>
+          <code>~</code> — 現在のディレクトリ（<code>~</code>{" "}
+          はホームディレクトリ）
+        </li>
+        <li>
+          <code>$</code> — 一般ユーザー（rootの場合は <code>#</code>）
+        </li>
+      </ul>
+    </section>
+    <section>
+      <h2>コマンドの構造</h2>
+      <pre><code class="language-bash" data-trim>
+コマンド [オプション] [引数]
+      </code></pre>
+      <pre><code class="language-bash" data-trim>
+ls -l /home
+      </code></pre>
+      <ul>
+        <li>
+          <code>ls</code> — コマンド
+        </li>
+        <li>
+          <code>-l</code> — オプション
+        </li>
+        <li>
+          <code>/home</code> — 引数
+        </li>
+        <li>オプション・引数は省略可能</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ディレクトリ構造 -->
+  <section>
+    <section>
+      <h2>ディレクトリ構造</h2>
+    </section>
+  </section>
+
+  <!-- 移動と確認 -->
+  <section>
+    <section>
+      <h2>移動と確認</h2>
+    </section>
+  </section>
+
+  <!-- ファイル操作 -->
+  <section>
+    <section>
+      <h2>ファイル操作</h2>
+    </section>
+  </section>
+
+  <!-- パーミッション -->
+  <section>
+    <section>
+      <h2>パーミッション</h2>
+    </section>
+  </section>
+
+  <!-- その他のコマンド -->
+  <section>
+    <section>
+      <h2>その他のコマンド</h2>
+    </section>
+  </section>
+</SlideLayout>
