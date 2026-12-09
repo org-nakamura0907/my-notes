@@ -1,0 +1,30 @@
+---
+import { SITE, type OgType } from '@/shared/config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: OgType;
+  ogImage?: string;
+}
+
+const { title, description = SITE.description, ogType = 'website', ogImage = SITE.defaultOgImage } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+const ogImageUrl = new URL(ogImage, Astro.site ?? SITE.url);
+---
+
+<link rel="canonical" href={canonical.href} />
+
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonical.href} />
+<meta property="og:image" content={ogImageUrl.href} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl.href} />
+{SITE.twitterHandle && <meta name="twitter:site" content={SITE.twitterHandle} />}

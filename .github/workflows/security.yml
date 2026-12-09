@@ -1,0 +1,42 @@
+---
+name: Security
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 0 * * 1" # 毎週月曜
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  osv-scanner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            --skip-git
+            ./
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## OSV-Scanner"
+            echo ""
+            echo "依存脆弱性スキャンが完了しました。詳細は上のジョブログを参照してください。"
+          } >> "$GITHUB_STEP_SUMMARY"

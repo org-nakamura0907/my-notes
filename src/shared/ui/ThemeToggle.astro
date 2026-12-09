@@ -1,0 +1,43 @@
+---
+---
+
+<div role="group" aria-label="テーマ選択">
+  <button type="button" data-theme-value="light" aria-label="ライトモード">☀️</button>
+  <button type="button" data-theme-value="dark" aria-label="ダークモード">🌙</button>
+  <button type="button" data-theme-value="system" aria-label="システム設定に従う">💻</button>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-value]');
+
+  const applyPreference = (preference: string) => {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const applied = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+    document.documentElement.dataset.themePreference = preference;
+    document.documentElement.dataset.theme = applied;
+
+    if (preference === 'system') {
+      localStorage.removeItem('theme');
+    } else {
+      localStorage.setItem('theme', preference);
+    }
+  };
+
+  const updateAriaPressed = () => {
+    const current = document.documentElement.dataset.themePreference ?? 'system';
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.themeValue === current));
+    }
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const value = button.dataset.themeValue;
+      if (!value) return;
+      applyPreference(value);
+      updateAriaPressed();
+    });
+  }
+
+  updateAriaPressed();
+</script>

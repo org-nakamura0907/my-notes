@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --color-brand: oklch(0.5 0.2 250);
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.5rem 1rem;
+  background: var(--color-brand);
+  color: white;
+  z-index: 100;
+  transform: translateY(-100%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:where([data-theme='dark']) .pagefind-ui {
+  --pagefind-ui-primary: oklch(0.8 0.1 250);
+  --pagefind-ui-text: oklch(0.95 0 0);
+  --pagefind-ui-background: oklch(0.2 0 0);
+  --pagefind-ui-border: oklch(0.35 0 0);
+  --pagefind-ui-tag: oklch(0.3 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

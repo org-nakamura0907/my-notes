@@ -1,0 +1,17 @@
+---
+---
+
+<script is:inline>
+  const stored = localStorage.getItem('theme');
+  const preference = stored === 'light' || stored === 'dark' ? stored : 'system';
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const applied = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+
+  document.documentElement.dataset.themePreference = preference;
+  document.documentElement.dataset.theme = applied;
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (document.documentElement.dataset.themePreference !== 'system') return;
+    document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+  });
+</script>

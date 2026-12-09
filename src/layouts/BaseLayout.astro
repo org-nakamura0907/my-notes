@@ -1,0 +1,42 @@
+---
+import '@/styles/global.css';
+import Seo from '@/shared/ui/Seo.astro';
+import ThemeScript from '@/shared/ui/ThemeScript.astro';
+import { SITE, type OgType } from '@/shared/config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: OgType;
+  ogImage?: string;
+}
+
+const { title, description, ogType, ogImage } = Astro.props;
+const fullTitle = title === SITE.title ? title : `${title} | ${SITE.title}`;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={SITE.themeColor} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <Seo title={fullTitle} description={description} ogType={ogType} ogImage={ogImage} />
+    <ThemeScript />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">メインコンテンツへスキップ</a>
+    <header>
+      <slot name="header" />
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <slot name="footer" />
+    </footer>
+  </body>
+</html>
