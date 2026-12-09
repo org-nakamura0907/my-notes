@@ -1,0 +1,53 @@
+# Nix / direnv
+.direnv/
+
+# lefthook
+.lefthook/
+lefthook-local.yml
+
+# 環境変数
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# エディタ
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+*.swp
+
+# Node.js (Astro / Next.js 共通)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Astro
+dist/
+.astro/
+
+# Lighthouse CI
+.lighthouseci/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Go
+*.exe
+*.test
+*.out
+bin/
+vendor/
