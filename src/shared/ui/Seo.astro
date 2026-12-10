@@ -1,16 +1,23 @@
 ---
-import { SITE, type OgType } from '@/shared/config/site';
+import { type OgType, SITE } from '@/shared/config/site';
 
 interface Props {
   title: string;
-  description?: string;
-  ogType?: OgType;
-  ogImage?: string;
+  description?: string | undefined;
+  ogType?: OgType | undefined;
+  ogImage?: string | undefined;
 }
 
-const { title, description = SITE.description, ogType = 'website', ogImage = SITE.defaultOgImage } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  ogType = 'website',
+  ogImage = SITE.defaultOgImage,
+} = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+// build.format: 'file' ではビルド時の pathname に `.html` が付くため、実際のリンク形式（拡張子なし）に揃える
+const pathname = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+const canonical = new URL(pathname, Astro.site ?? SITE.url);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE.url);
 ---
 

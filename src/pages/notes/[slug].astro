@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content';
+import { getSeriesNeighbors } from '@/features/notes/lib/notes';
+import { getNotes, getSeries, type Note } from '@/features/notes/lib/queries';
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import SlideLayout from '@/layouts/SlideLayout.astro';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { note, neighbors: getSeriesNeighbors(notes, note) },
+  }));
+}
+
+interface Props {
+  note: Note;
+  neighbors: ReturnType<typeof getSeriesNeighbors<Note>>;
+}
+
+const { note, neighbors } = Astro.props;
+const { Content } = await render(note);
+const series = note.data.series ? await getSeries(note.data.series.id) : undefined;
+---
+
+{
+  note.data.format === 'slide' ? (
+    <SlideLayout note={note} series={series} neighbors={neighbors}>
+      <Content />
+    </SlideLayout>
+  ) : (
+    <ArticleLayout note={note} series={series} neighbors={neighbors}>
+      <Content />
+    </ArticleLayout>
+  )
+}

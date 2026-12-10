@@ -1,0 +1,30 @@
+---
+import { collectTags } from '@/features/notes/lib/notes';
+import { tagPath } from '@/features/notes/lib/paths';
+import { getNotes } from '@/features/notes/lib/queries';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const tags = collectTags(await getNotes());
+---
+
+<BaseLayout title="タグ" description="ノートのタグ一覧">
+  <h1 class="mb-6 text-3xl font-bold">タグ</h1>
+  {
+    tags.length > 0 ? (
+      <ul class="flex flex-wrap gap-3">
+        {tags.map(({ tag, count }) => (
+          <li>
+            <a
+              href={tagPath(tag)}
+              class="inline-block rounded-full border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            >
+              #{tag} <span class="text-sm text-zinc-600 dark:text-zinc-400">({count})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-zinc-600 dark:text-zinc-400">まだタグがありません。</p>
+    )
+  }
+</BaseLayout>

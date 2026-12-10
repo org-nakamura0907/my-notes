@@ -1,43 +1,105 @@
-# Astro Starter Kit: Minimal
+# my-notes
+
+学習した内容をまとめるノートサイトです。IT に限らず、さまざまな分野のノートをスライドや記事の形式で公開します。
+
+- フレームワーク: [Astro](https://docs.astro.build)
+- スライド: [reveal.js](https://revealjs.com)
+- 全文検索: [Pagefind](https://pagefind.app)
+- 公開先: GitHub Pages（ベースパス付きのプロジェクトサイト）
+
+## ページ構成
+
+| URL | 内容 |
+| --- | --- |
+| `/` | カテゴリ、シリーズ、最近の更新 |
+| `/categories` / `/categories/[id]` | カテゴリの一覧 / カテゴリ別のノート |
+| `/tags` / `/tags/[tag]` | タグの一覧 / タグ別のノート |
+| `/series` / `/series/[id]` | シリーズの一覧 / シリーズの目次 |
+| `/notes/[slug]` | ノート本体（形式に応じてスライドか記事で表示） |
+| `/search` | 全文検索（カテゴリ・形式で絞り込み） |
+| `/rss.xml` | RSS フィード |
+
+ノートが 1 件もないカテゴリ・シリーズは一覧に表示せず、ページも生成しません。
+
+## ノートの追加
+
+`src/content/notes/<slug>.mdx` を作成します。ファイル名がそのまま URL（`/notes/<slug>`）になります。
+
+```mdx
+---
+title: Linux入門と基本コマンド
+description: 一覧や OGP に表示する説明文（必須）
+format: slide # slide（スライド）または article（記事）
+category: tech # src/shared/config/categories.ts の id
+tags: [linux, cli] # 任意。小文字に正規化される
+series: linux # 任意。src/content/series.yaml の id
+seriesOrder: 1 # series を指定した場合は必須
+date: 2026-12-09
+updated: 2026-12-10 # 任意
+references: # 任意
+  - title: 参考資料の名前
+    url: https://example.com
+draft: false # true にすると本番ビルドから除外（開発サーバーでは表示）
+---
+```
+
+フロントマターの値は `src/content.config.ts` のスキーマで検証され、存在しないカテゴリやシリーズを指定するとビルドエラーになります。
+
+### 形式の選び方
+
+内容に合った形式を選びます。形式を変えても URL は変わりません。
+
+- **slide**: 発表や要点の整理に向いた内容
+- **article**: 文章で説明する内容、年表、用語集、チートシートなど
+
+### スライド（`format: slide`）の書き方
+
+- タイトルスライドと最後の「このスライドについて」スライドはフロントマターから自動生成されるので、本文には書きません
+- スライドは `<section>` で区切ります。`<section>` を入れ子にすると縦方向のスライドになります
+- `<section>` の内側は Markdown で書けます。タグと Markdown の間には空行を入れます
+- コードは fenced code（` ```bash `）で書きます。ビルド時に Shiki でハイライトされます
+- コメントは `{/* ... */}` で書きます（MDX では `<!-- -->` は使えません）
+
+````mdx
+<section>
+<section>
+
+## 章のタイトル
+
+</section>
+<section>
+
+## スライドのタイトル
+
+- 箇条書き
+
+```bash
+$ ls -l
+```
+
+</section>
+</section>
+````
+
+### 記事（`format: article`）の書き方
+
+通常の Markdown（MDX）で書きます。見出しは `##` から始めます（`#` はタイトルとして自動で表示されます）。
+
+## カテゴリ・シリーズの追加
+
+- **カテゴリ**: `src/shared/config/categories.ts` の `CATEGORIES` に追加します（大分類のみ）。細かい分類にはタグを使います
+- **シリーズ**: `src/content/series.yaml` に追加します
+
+## 開発
 
 ```sh
-pnpm create astro@latest -- --template minimal
+pnpm install
+pnpm dev        # 開発サーバー
+pnpm build      # 本番ビルド（Pagefind のインデックスも生成）
+pnpm check      # 型チェック
+pnpm test       # ユニットテスト（Vitest）
+pnpm e2e        # E2E テスト（Playwright）
+pnpm biome check .
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+サイト内リンクは必ず `withBase()`（`src/shared/lib/url.ts`）を通して、ベースパスを付けます。E2E テストはベースパス付き（`/my-notes`）でビルドして実行するため、付け忘れがあると検出されます。

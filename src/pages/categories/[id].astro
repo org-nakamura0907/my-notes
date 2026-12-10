@@ -1,0 +1,33 @@
+---
+import { countByCategory, filterByCategory } from '@/features/notes/lib/notes';
+import { getNotes, type Note } from '@/features/notes/lib/queries';
+import NoteList from '@/features/notes/ui/NoteList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CATEGORIES, type Category } from '@/shared/config/categories';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  const counts = countByCategory(notes);
+  // ノートが 1 件もないカテゴリのページは生成しない
+  return CATEGORIES.filter((c) => counts.has(c.id)).map((category) => ({
+    params: { id: category.id },
+    props: { category, notes: filterByCategory(notes, category.id) },
+  }));
+}
+
+interface Props {
+  category: Category;
+  notes: Note[];
+}
+
+const { category, notes } = Astro.props;
+---
+
+<BaseLayout title={category.label} description={category.description}>
+  <h1 class="mb-2 text-3xl font-bold">
+    <span aria-hidden="true">{category.icon}</span>
+    {category.label}
+  </h1>
+  <p class="mb-8 text-zinc-700 dark:text-zinc-300">{category.description}</p>
+  <NoteList notes={notes} showCategory={false} />
+</BaseLayout>

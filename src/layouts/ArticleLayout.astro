@@ -1,0 +1,78 @@
+---
+import type { Neighbors } from '@/features/notes/lib/notes';
+import type { Note, Series } from '@/features/notes/lib/queries';
+import CategoryBadge from '@/features/notes/ui/CategoryBadge.astro';
+import PagefindFilters from '@/features/notes/ui/PagefindFilters.astro';
+import SeriesNav from '@/features/notes/ui/SeriesNav.astro';
+import TagList from '@/features/notes/ui/TagList.astro';
+import { formatDate } from '@/shared/lib/date';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  note: Note;
+  series?: Series | undefined;
+  neighbors: Neighbors<Note>;
+}
+
+const { note, series, neighbors } = Astro.props;
+const { data } = note;
+---
+
+<BaseLayout title={data.title} description={data.description} ogType="article">
+  <article data-pagefind-body>
+    <PagefindFilters note={note} />
+    <header class="mb-8">
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <CategoryBadge id={data.category} />
+        <time datetime={formatDate(data.date)}>{formatDate(data.date)}</time>
+        {
+          data.updated && (
+            <span>
+              （更新: <time datetime={formatDate(data.updated)}>{formatDate(data.updated)}</time>）
+            </span>
+          )
+        }
+      </div>
+      <h1 class="text-3xl font-bold">{data.title}</h1>
+      <p class="mt-2 text-zinc-700 dark:text-zinc-300">{data.description}</p>
+      <div class="mt-3">
+        <TagList tags={data.tags} />
+      </div>
+    </header>
+
+    <div
+      class="prose max-w-none dark:prose-invert prose-code:before:content-none prose-code:after:content-none"
+    >
+      <slot />
+    </div>
+
+    {
+      data.references.length > 0 && (
+        <section class="mt-12" data-pagefind-ignore>
+          <h2 class="mb-2 text-lg font-bold">参考文献</h2>
+          <ul class="list-disc pl-6">
+            {data.references.map((ref) => (
+              <li>
+                {ref.url ? (
+                  <a href={ref.url} class="underline">
+                    {ref.title}
+                  </a>
+                ) : (
+                  ref.title
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+
+  {
+    series && (
+      <div class="mt-12">
+        <SeriesNav series={series} neighbors={neighbors} />
+      </div>
+    )
+  }
+</BaseLayout>

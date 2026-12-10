@@ -1,0 +1,14 @@
+---
+import { FORMATS, getCategory } from '@/shared/config/categories';
+import type { Note } from '../lib/queries';
+
+interface Props {
+  note: Note;
+}
+
+const { data } = Astro.props.note;
+---
+
+{/* 検索ページの絞り込み用（表示はしない） */}
+<span data-pagefind-filter={`カテゴリ:${getCategory(data.category).label}`}></span>
+<span data-pagefind-filter={`形式:${FORMATS[data.format]}`}></span>

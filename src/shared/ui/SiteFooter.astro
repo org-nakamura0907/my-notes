@@ -1,0 +1,11 @@
+---
+import { SITE } from '@/shared/config/site';
+import { withBase } from '@/shared/lib/url';
+---
+
+<div
+  class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-6 text-sm text-zinc-600 dark:text-zinc-400"
+>
+  <span>{SITE.title}</span>
+  <a href={withBase('/rss.xml')} class="hover:underline">RSS</a>
+</div>

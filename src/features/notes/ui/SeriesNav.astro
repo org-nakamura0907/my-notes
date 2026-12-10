@@ -1,0 +1,39 @@
+---
+import type { Neighbors } from '../lib/notes';
+import { notePath, seriesPath } from '../lib/paths';
+import type { Note, Series } from '../lib/queries';
+
+interface Props {
+  series: Series;
+  neighbors: Neighbors<Note>;
+}
+
+const { series, neighbors } = Astro.props;
+---
+
+<nav
+  aria-label="シリーズ内の移動"
+  class="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800"
+>
+  <p class="mb-2">
+    シリーズ: <a href={seriesPath(series.id)} class="font-bold underline">{series.data.title}</a>
+  </p>
+  <div class="flex flex-wrap justify-between gap-4">
+    {
+      neighbors.prev ? (
+        <a href={notePath(neighbors.prev.id)} class="underline">
+          ← {neighbors.prev.data.title}
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      neighbors.next && (
+        <a href={notePath(neighbors.next.id)} class="underline">
+          {neighbors.next.data.title} →
+        </a>
+      )
+    }
+  </div>
+</nav>

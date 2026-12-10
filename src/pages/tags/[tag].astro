@@ -1,0 +1,26 @@
+---
+import { collectTags, filterByTag } from '@/features/notes/lib/notes';
+import { getNotes, type Note } from '@/features/notes/lib/queries';
+import NoteList from '@/features/notes/ui/NoteList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return collectTags(notes).map(({ tag }) => ({
+    params: { tag },
+    props: { tag, notes: filterByTag(notes, tag) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  notes: Note[];
+}
+
+const { tag, notes } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`タグ「${tag}」が付いたノート`}>
+  <h1 class="mb-8 text-3xl font-bold">#{tag}</h1>
+  <NoteList notes={notes} />
+</BaseLayout>

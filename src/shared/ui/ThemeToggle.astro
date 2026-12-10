@@ -1,11 +1,21 @@
 ---
 ---
 
-<div role="group" aria-label="テーマ選択">
+<div role="group" aria-label="テーマ選択" class="theme-toggle flex gap-1">
   <button type="button" data-theme-value="light" aria-label="ライトモード">☀️</button>
   <button type="button" data-theme-value="dark" aria-label="ダークモード">🌙</button>
   <button type="button" data-theme-value="system" aria-label="システム設定に従う">💻</button>
 </div>
+
+<style>
+  .theme-toggle button {
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.375rem;
+  }
+  .theme-toggle button[aria-pressed='true'] {
+    background: color-mix(in oklch, currentColor 15%, transparent);
+  }
+</style>
 
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-value]');
@@ -15,6 +25,7 @@
     const applied = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
     document.documentElement.dataset.themePreference = preference;
     document.documentElement.dataset.theme = applied;
+    document.documentElement.dataset.pfTheme = applied;
 
     if (preference === 'system') {
       localStorage.removeItem('theme');

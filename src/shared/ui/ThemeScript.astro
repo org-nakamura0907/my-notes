@@ -9,9 +9,13 @@
 
   document.documentElement.dataset.themePreference = preference;
   document.documentElement.dataset.theme = applied;
+  // Pagefind Component UI のテーマ（[data-pf-theme] で切り替わる）
+  document.documentElement.dataset.pfTheme = applied;
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (document.documentElement.dataset.themePreference !== 'system') return;
-    document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+    const next = e.matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.pfTheme = next;
   });
 </script>

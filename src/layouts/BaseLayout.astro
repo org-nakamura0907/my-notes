@@ -1,14 +1,17 @@
 ---
 import '@/styles/global.css';
+import { type OgType, SITE } from '@/shared/config/site';
+import { withBase } from '@/shared/lib/url';
 import Seo from '@/shared/ui/Seo.astro';
+import SiteFooter from '@/shared/ui/SiteFooter.astro';
+import SiteHeader from '@/shared/ui/SiteHeader.astro';
 import ThemeScript from '@/shared/ui/ThemeScript.astro';
-import { SITE, type OgType } from '@/shared/config/site';
 
 interface Props {
   title: string;
-  description?: string;
-  ogType?: OgType;
-  ogImage?: string;
+  description?: string | undefined;
+  ogType?: OgType | undefined;
+  ogImage?: string | undefined;
 }
 
 const { title, description, ogType, ogImage } = Astro.props;
@@ -22,21 +25,28 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.title}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={SITE.themeColor} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href={withBase('/rss.xml')}
+    />
     <title>{fullTitle}</title>
     <Seo title={fullTitle} description={description} ogType={ogType} ogImage={ogImage} />
     <ThemeScript />
+    <slot name="head" />
   </head>
-  <body>
+  <body class="flex min-h-screen flex-col">
     <a href="#main" class="skip-link">メインコンテンツへスキップ</a>
-    <header>
-      <slot name="header" />
+    <header class="border-b border-zinc-200 dark:border-zinc-800">
+      <slot name="header"><SiteHeader /></slot>
     </header>
-    <main id="main">
+    <main id="main" class="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
       <slot />
     </main>
-    <footer>
-      <slot name="footer" />
+    <footer class="border-t border-zinc-200 dark:border-zinc-800">
+      <slot name="footer"><SiteFooter /></slot>
     </footer>
   </body>
 </html>

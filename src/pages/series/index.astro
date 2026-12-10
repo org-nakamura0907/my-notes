@@ -1,0 +1,32 @@
+---
+import { selectSeries } from '@/features/notes/lib/notes';
+import { seriesPath } from '@/features/notes/lib/paths';
+import { getNotes, getSeriesList } from '@/features/notes/lib/queries';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const notes = await getNotes();
+const seriesList = (await getSeriesList())
+  .map((series) => ({ series, count: selectSeries(notes, series.id).length }))
+  .filter(({ count }) => count > 0);
+---
+
+<BaseLayout title="シリーズ" description="ノートのシリーズ一覧">
+  <h1 class="mb-6 text-3xl font-bold">シリーズ</h1>
+  {
+    seriesList.length > 0 ? (
+      <ul class="grid gap-4">
+        {seriesList.map(({ series, count }) => (
+          <li class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+            <a href={seriesPath(series.id)} class="text-lg font-bold underline">
+              {series.data.title}
+            </a>
+            <span class="ml-1 text-sm text-zinc-600 dark:text-zinc-400">({count})</span>
+            <p class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{series.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-zinc-600 dark:text-zinc-400">まだシリーズがありません。</p>
+    )
+  }
+</BaseLayout>
