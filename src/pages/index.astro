@@ -1,9 +1,88 @@
 ---
+import { countByCategory, selectSeries } from '@/features/notes/lib/notes';
+import { categoryPath, seriesPath } from '@/features/notes/lib/paths';
+import { getNotes, getSeriesList } from '@/features/notes/lib/queries';
+import NoteList from '@/features/notes/ui/NoteList.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CATEGORIES } from '@/shared/config/categories';
+import { SITE } from '@/shared/config/site';
+import { withBase } from '@/shared/lib/url';
+
+const RECENT_COUNT = 5;
+
+const notes = await getNotes();
+const counts = countByCategory(notes);
+const categories = CATEGORIES.filter((c) => counts.has(c.id));
+const seriesList = (await getSeriesList())
+  .map((series) => ({ series, count: selectSeries(notes, series.id).length }))
+  .filter(({ count }) => count > 0);
 ---
 
-<BaseLayout title="Home">
-  <h1>Home</h1>
-  <p>This is the home page of the sample site. You can search this content.</p>
-  <p><a href="/search">検索ページへ</a></p>
+<BaseLayout title={SITE.title}>
+  <h1 class="mb-2 text-3xl font-bold">{SITE.title}</h1>
+  <p class="mb-10 text-zinc-700 dark:text-zinc-300">学習した内容をまとめたノートです。</p>
+
+  <section class="mb-12" aria-labelledby="categories-heading">
+    <h2 id="categories-heading" class="mb-4 text-xl font-bold">カテゴリ</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+      {
+        categories.map((category) => (
+          <li>
+            <a
+              href={categoryPath(category.id)}
+              class="block h-full rounded-lg border border-zinc-200 p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              style={`border-top: 4px solid ${category.color};`}
+            >
+              <span class="font-bold">
+                <span aria-hidden="true">{category.icon}</span> {category.label}
+              </span>
+              <span class="ml-1 text-sm text-zinc-600 dark:text-zinc-400">
+                ({counts.get(category.id)})
+              </span>
+              <span class="mt-1 block text-sm text-zinc-700 dark:text-zinc-300">
+                {category.description}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    seriesList.length > 0 && (
+      <section class="mb-12" aria-labelledby="series-heading">
+        <h2 id="series-heading" class="mb-4 text-xl font-bold">
+          シリーズ
+        </h2>
+        <ul class="grid gap-2">
+          {seriesList.map(({ series, count }) => (
+            <li>
+              <a href={seriesPath(series.id)} class="font-bold underline">
+                {series.data.title}
+              </a>
+              <span class="ml-1 text-sm text-zinc-600 dark:text-zinc-400">({count})</span>
+              <span class="ml-2 text-sm text-zinc-700 dark:text-zinc-300">
+                {series.data.description}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="recent-heading">
+    <h2 id="recent-heading" class="mb-4 text-xl font-bold">最近の更新</h2>
+    <NoteList notes={notes.slice(0, RECENT_COUNT)} />
+    {
+      notes.length > RECENT_COUNT && (
+        <p class="mt-4">
+          <a href={withBase('/categories')} class="underline">
+            すべてのノートをカテゴリから見る
+          </a>
+        </p>
+      )
+    }
+  </section>
 </BaseLayout>

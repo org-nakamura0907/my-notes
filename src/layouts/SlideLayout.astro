@@ -1,13 +1,22 @@
 ---
 import 'reveal.js/reveal.css';
 import 'reveal.js/theme/black.css';
-import 'reveal.js/plugin/highlight/monokai.css';
+import type { Note } from '@/features/notes/lib/queries';
+import PagefindFilters from '@/features/notes/ui/PagefindFilters.astro';
+import { getCategory } from '@/shared/config/categories';
+import { SITE } from '@/shared/config/site';
+import { formatDate } from '@/shared/lib/date';
+import { withBase } from '@/shared/lib/url';
+import Seo from '@/shared/ui/Seo.astro';
 
 interface Props {
-  title: string;
+  note: Note;
 }
 
-const { title } = Astro.props;
+const { note } = Astro.props;
+const { data } = note;
+const category = getCategory(data.category);
+const fullTitle = `${data.title} | ${SITE.title}`;
 ---
 
 <!doctype html>
@@ -15,7 +24,9 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <title>{fullTitle}</title>
+    <Seo title={fullTitle} description={data.description} ogType="article" />
     <style is:global>
       .back-link {
         position: fixed;
@@ -47,6 +58,9 @@ const { title } = Astro.props;
       .reveal h3 {
         text-transform: none;
       }
+      .reveal h1 {
+        text-wrap: balance;
+      }
       /* スライドにホバーしたときだけ薄く表示 */
       body:hover .back-link {
         opacity: 1;
@@ -57,21 +71,50 @@ const { title } = Astro.props;
         color: #fff;
         background: rgba(255, 255, 255, 0.15);
       }
+      /* Shiki はダークテーマの色で表示する */
+      .reveal .astro-code,
+      .reveal .astro-code span {
+        color: var(--shiki-dark) !important;
+        background-color: var(--shiki-dark-bg) !important;
+      }
+      .reveal .astro-code {
+        padding: 0.5em 0.75em;
+      }
+      .reveal .note-meta {
+        font-size: 0.6em;
+        color: rgba(255, 255, 255, 0.7);
+      }
     </style>
   </head>
   <body>
-    <a id="js-back-link" class="back-link" href={import.meta.env.BASE_URL}>← 戻る</a>
+    <a id="js-back-link" class="back-link" href={withBase('/')}>← 戻る</a>
     <div class="reveal">
-      <div class="slides">
+      <div class="slides" data-pagefind-body>
+        {/* タイトルスライド（フロントマターから生成） */}
+        <section>
+          <PagefindFilters note={note} />
+          <h1>{data.title}</h1>
+          <p class="note-meta">
+            {category.icon} {category.label} ・ <time datetime={formatDate(data.date)}
+              >{formatDate(data.date)}</time
+            >
+            {
+              data.updated && (
+                <>
+                  （更新: <time datetime={formatDate(data.updated)}>{formatDate(data.updated)}</time>）
+                </>
+              )
+            }
+          </p>
+        </section>
+
         <slot />
       </div>
     </div>
     <script>
       import Reveal from 'reveal.js';
-      import RevealHighlight from 'reveal.js/plugin/highlight';
 
       const deck = new Reveal({
-        plugins: [RevealHighlight],
         hash: true,
         slideNumber: true,
         transition: 'slide',

@@ -1,0 +1,19 @@
+---
+import { type CategoryId, getCategory } from '@/shared/config/categories';
+import { categoryPath } from '../lib/paths';
+
+interface Props {
+  id: CategoryId;
+}
+
+const category = getCategory(Astro.props.id);
+---
+
+<a
+  href={categoryPath(category.id)}
+  class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium text-zinc-800 no-underline hover:underline dark:text-zinc-200"
+  style={`border-color: ${category.color};`}
+>
+  <span aria-hidden="true">{category.icon}</span>
+  {category.label}
+</a>

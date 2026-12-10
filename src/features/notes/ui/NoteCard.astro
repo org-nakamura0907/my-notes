@@ -1,0 +1,40 @@
+---
+import { getCategory } from '@/shared/config/categories';
+import { formatDate } from '@/shared/lib/date';
+import { notePath } from '../lib/paths';
+import type { Note } from '../lib/queries';
+import CategoryBadge from './CategoryBadge.astro';
+import FormatBadge from './FormatBadge.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+  note: Note;
+  /** カテゴリ一覧ページなど、カテゴリが自明な場所では非表示にする */
+  showCategory?: boolean;
+}
+
+const { note, showCategory = true } = Astro.props;
+const { data } = note;
+const accent = getCategory(data.category).color;
+---
+
+<article
+  class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+  style={`border-left: 4px solid ${accent};`}
+>
+  <div class="mb-2 flex flex-wrap items-center gap-2">
+    {showCategory && <CategoryBadge id={data.category} />}
+    <FormatBadge format={data.format} />
+    {data.draft && <span class="text-xs font-bold text-red-600 dark:text-red-400">下書き</span>}
+    <time datetime={formatDate(data.date)} class="text-xs text-zinc-600 dark:text-zinc-400">
+      {formatDate(data.date)}
+    </time>
+  </div>
+  <h3 class="text-lg font-bold">
+    <a href={notePath(note.id)} class="hover:underline">{data.title}</a>
+  </h3>
+  <p class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{data.description}</p>
+  <div class="mt-2">
+    <TagList tags={data.tags} />
+  </div>
+</article>

@@ -1,0 +1,32 @@
+---
+import { countByCategory } from '@/features/notes/lib/notes';
+import { categoryPath } from '@/features/notes/lib/paths';
+import { getNotes } from '@/features/notes/lib/queries';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CATEGORIES } from '@/shared/config/categories';
+
+const counts = countByCategory(await getNotes());
+const categories = CATEGORIES.filter((c) => counts.has(c.id));
+---
+
+<BaseLayout title="カテゴリ" description="ノートのカテゴリ一覧">
+  <h1 class="mb-6 text-3xl font-bold">カテゴリ</h1>
+  <ul class="grid gap-4">
+    {
+      categories.map((category) => (
+        <li
+          class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+          style={`border-left: 4px solid ${category.color};`}
+        >
+          <a href={categoryPath(category.id)} class="text-lg font-bold underline">
+            <span aria-hidden="true">{category.icon}</span> {category.label}
+          </a>
+          <span class="ml-1 text-sm text-zinc-600 dark:text-zinc-400">
+            ({counts.get(category.id)})
+          </span>
+          <p class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{category.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

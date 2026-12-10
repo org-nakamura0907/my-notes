@@ -1,0 +1,13 @@
+---
+import { FORMATS, type Format } from '@/shared/config/categories';
+
+interface Props {
+  format: Format;
+}
+---
+
+<span
+  class="inline-flex items-center rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+>
+  {FORMATS[Astro.props.format]}
+</span>

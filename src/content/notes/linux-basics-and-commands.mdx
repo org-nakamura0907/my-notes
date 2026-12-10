@@ -1,0 +1,467 @@
+---
+title: Linux入門と基本コマンド
+description: Linuxの概要から、コマンドラインの基本、ディレクトリ構造、ファイル操作、vi、パーミッションまでを扱う入門スライド
+format: slide
+category: tech
+tags: [linux, cli]
+series: linux
+seriesOrder: 1
+date: 2026-12-09
+---
+
+{/* アジェンダ */}
+<section>
+
+## アジェンダ
+
+1. Linuxとは
+2. コマンドラインの基本
+3. ディレクトリ構造
+4. 移動と確認
+5. ファイル操作
+6. テキストエディタ（vi）
+7. パーミッション
+8. 便利な機能
+
+</section>
+
+{/* Linuxとは */}
+<section>
+<section>
+
+## Linuxとは
+
+</section>
+<section>
+
+## 狭義のLinux
+
+OSの中核となる**カーネル**のこと
+
+</section>
+<section>
+
+## 広義のLinux
+
+カーネルに各種ソフトウェアを加えた**ディストリビューション**のこと
+
+<p><small>Ubuntu / Debian / RHEL など</small></p>
+
+本資料では**広義のLinux**を扱います
+
+</section>
+</section>
+
+{/* コマンドラインの基本 */}
+<section>
+<section>
+
+## コマンドラインの基本
+
+</section>
+<section>
+
+## コマンドラインの例
+
+```bash
+user@host:~$ ls -l /home
+total 4
+drwx------ 17 user user 4096 Dec  9 22:47 user
+```
+
+</section>
+<section>
+
+## プロンプトの読み方
+
+```bash
+user@host:~$
+```
+
+- `user` — ユーザー名
+- `host` — ホスト名
+- `~` — 現在のディレクトリ（`~` はホームディレクトリ）
+- `$` — 一般ユーザー（rootの場合は `#`）
+
+</section>
+<section>
+
+## コマンドの構造
+
+```bash
+コマンド [オプション] [引数]
+```
+
+```bash
+ls -l /home
+```
+
+- `ls` — コマンド
+- `-l` — オプション
+- `/home` — 引数
+- オプション・引数は省略可能
+
+</section>
+<section>
+
+## コマンドの表記について
+
+以下のように表記されることもあります
+
+```bash
+$ ls -l /home    # ファイルを一覧表示
+```
+
+`$` はプロンプトを表します。実行時はコピーしないでください
+
+`#` 以降はコメントです
+
+</section>
+</section>
+
+{/* ディレクトリ構造 */}
+<section>
+<section>
+
+## ディレクトリ構造
+
+</section>
+<section>
+
+## ツリー構造
+
+`/`（ルート）を起点とした階層構造
+
+```bash
+$ tree -dL 1 /
+/
+├── etc
+├── home
+├── tmp
+├── usr
+└── var
+```
+
+</section>
+<section>
+
+## 主要ディレクトリ
+
+- `/home` — ユーザーのホームディレクトリ
+- `/etc` — ホスト固有のシステム設定
+- `/var` — ログデータなど可変データファイル
+- `/tmp` — 一時ファイル
+
+<p><small>参考: [Filesystem Hierarchy Standard](https://www.pathname.com/fhs/)</small></p>
+
+</section>
+<section>
+
+## 用語
+
+- <strong>カレントディレクトリ</strong>（作業ディレクトリ）— 現在いるディレクトリ
+- <strong>ホームディレクトリ</strong>
+  - 各ユーザーに割り当てられたディレクトリ
+  - 例: `/home/user`
+  - `~` はホームディレクトリを指す記号
+
+</section>
+<section>
+
+## パスの種類
+
+- <strong>絶対パス</strong> — `/` から始まるパス
+  - 例: `/home/user/memo.txt`
+- <strong>相対パス</strong> — 現在のディレクトリを起点とするパス
+  - 例: `documents/memo.txt`
+  - `.` は現在のディレクトリを指す
+  - `..` は一つ上のディレクトリを指す
+
+</section>
+</section>
+
+{/* 移動と確認 */}
+<section>
+<section>
+
+## 移動と確認
+
+</section>
+<section>
+
+## pwd
+
+現在のディレクトリを表示する
+
+```bash
+$ pwd
+/home/user
+```
+
+</section>
+<section>
+
+## ls
+
+ディレクトリの中身を表示する
+
+```bash
+$ ls /home/user                # 一覧表示
+documents  memo.txt
+
+$ ls -l /home/user             # 詳細表示
+total 4
+drwxr-xr-x 2 user user 4096 Dec  9 22:47 documents
+-rw-r--r-- 1 user user    0 Dec  9 22:47 memo.txt
+
+$ ls -a /home/user             # 隠しファイルも表示
+.  ..  .bashrc  .bash_history  documents  memo.txt
+```
+
+</section>
+<section>
+
+## cd
+
+ディレクトリを移動する
+
+```bash
+$ cd /etc          # 絶対パスで移動
+$ cd ..            # 一つ上のディレクトリへ
+$ cd ~             # ホームディレクトリへ
+$ cd               # cd だけでもホームへ
+```
+
+</section>
+</section>
+
+{/* ファイル操作 */}
+<section>
+<section>
+
+## ファイル操作
+
+</section>
+<section>
+
+## ファイル・ディレクトリの作成
+
+```bash
+$ touch memo.txt          # ファイルを作成
+
+$ mkdir documents         # ディレクトリを作成
+$ mkdir -p a/b/c          # 階層ごと作成
+$ mkdir dir1 dir2 dir3    # まとめて作成
+$ mkdir documents/{dir1,dir2,dir3} # 特定のディレクトリ下にまとめて作成
+```
+
+</section>
+<section>
+
+## コピー・移動・削除
+
+```bash
+$ cp memo.txt backup.txt        # ファイルをコピー
+$ cp -r documents documents_bk  # ディレクトリをコピー
+
+$ mv memo.txt note.txt          # リネーム
+$ mv memo.txt documents/        # 移動
+
+$ rm memo.txt                   # ファイルを削除
+$ rm -r documents               # ディレクトリを削除
+```
+
+</section>
+<section>
+
+## ファイルの中身を確認
+
+```bash
+$ cat memo.txt          # 全体を表示
+
+$ less memo.txt         # スクロールして表示（q で終了）
+
+$ head memo.txt         # 先頭10行を表示
+$ head -n 5 memo.txt   # 先頭5行を表示
+
+$ tail memo.txt              # 末尾10行を表示
+$ tail -n 5 memo.txt        # 末尾5行を表示
+$ tail -f /var/log/syslog   # リアルタイムで監視（Ctrl+C で終了）
+```
+
+</section>
+</section>
+
+{/* テキストエディタ */}
+<section>
+<section>
+
+## テキストエディタ（vi）
+
+<p><small>本資料では基本的なものを取り上げます。詳細は `man vi` や公式ドキュメントを参照してください</small></p>
+
+</section>
+<section>
+
+## vi の起動
+
+```bash
+$ vi memo.txt   # ファイルを開く（存在しない場合は新規作成）
+$ vi            # ファイルを指定せずに起動
+```
+
+</section>
+<section>
+
+## モード
+
+- <strong>ノーマルモード</strong> — 起動時のモード。コマンドを入力する
+- <strong>入力モード</strong> — テキストを編集する
+  - <kbd>i</kbd> で切り替え / <kbd>Esc</kbd> でノーマルモードに戻る
+
+</section>
+<section>
+
+## カーソル移動
+
+ノーマルモードで操作（矢印キーでも移動可能）
+
+- <kbd>h</kbd> / <kbd>j</kbd> / <kbd>k</kbd> / <kbd>l</kbd> — 左 / 下 / 上 / 右
+- <kbd>0</kbd> — 行頭 / <kbd>$</kbd> — 行末
+- <kbd>g</kbd> <kbd>g</kbd> — 先頭行 / <kbd>G</kbd> — 末尾行
+
+</section>
+<section>
+
+## 編集
+
+ノーマルモードで操作
+
+- <kbd>d</kbd> <kbd>d</kbd> — 行を削除
+- <kbd>y</kbd> <kbd>y</kbd> — 行をコピー
+- <kbd>p</kbd> — 貼り付け
+- <kbd>u</kbd> — undo
+- <kbd>Ctrl</kbd>+<kbd>r</kbd> — redo
+
+</section>
+<section>
+
+## 保存・終了
+
+ノーマルモードで `:` に続けて入力
+
+- `:w` — 保存
+- `:q` — 終了
+- `:wq` — 保存して終了
+- `:q!` — 保存せず強制終了
+
+</section>
+</section>
+
+{/* パーミッション */}
+<section>
+<section>
+
+## パーミッション
+
+<p><small>本資料では基本的なものを取り上げます。詳細は `man chmod` や公式ドキュメントを参照してください</small></p>
+
+</section>
+<section>
+
+## パーミッションの読み方
+
+```bash
+-rw-r--r-- 1 user user 0 Dec 9 22:47 memo.txt
+```
+
+- `-` / `d` — ファイル / ディレクトリ
+- `rw-` — 所有者の権限
+- `r--` — グループの権限
+- `r--` — その他のユーザーの権限
+
+<p><small>`r`: 読み取り / `w`: 書き込み / `x`: 実行</small></p>
+
+</section>
+<section>
+
+## 数字表記
+
+`r`=4 / `w`=2 / `x`=1 の合計で表す
+
+- `7` = 4+2+1 = `rwx`
+- `6` = 4+2+0 = `rw-`
+- `5` = 4+0+1 = `r-x`
+- `4` = 4+0+0 = `r--`
+
+<p><small>3桁で 所有者 / グループ / その他 の順に指定する（例: `644` = `rw-r--r--`）</small></p>
+
+</section>
+<section>
+
+## chmod
+
+パーミッションを変更する
+
+```bash
+$ chmod 644 memo.txt   # rw-r--r--
+$ chmod 755 script.sh  # rwxr-xr-x
+$ chmod +x script.sh   # 実行権限を付与
+```
+
+</section>
+</section>
+
+{/* 便利な機能 */}
+<section>
+<section>
+
+## 便利な機能
+
+<p><small>本資料では基本的なものを取り上げます。詳細は `man` コマンドや公式ドキュメントを参照してください</small></p>
+
+</section>
+<section>
+
+## Tab補完・履歴
+
+- <kbd>Tab</kbd> — コマンドやパスを補完
+- <kbd>↑</kbd> / <kbd>↓</kbd> — コマンド履歴を遡る
+- `history` — 過去のコマンド一覧を表示
+
+</section>
+<section>
+
+## ヘルプの調べ方
+
+```bash
+$ man ls        # マニュアルを表示（q で終了）
+$ ls --help     # 簡易ヘルプを表示
+```
+
+</section>
+<section>
+
+## パイプとリダイレクト
+
+```bash
+$ ls | grep memo          # パイプ: 出力を次のコマンドへ渡す
+
+$ echo "hello" > out.txt  # リダイレクト: 上書き
+$ echo "world" >> out.txt # リダイレクト: 追記
+```
+
+</section>
+<section>
+
+## grep
+
+ファイルや出力からパターンを検索する
+
+```bash
+$ grep "hello" out.txt       # ファイルから検索
+$ ls | grep memo             # パイプと組み合わせて使う
+```
+
+</section>
+</section>

@@ -1,9 +1,18 @@
 ---
+import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Search from 'astro-pagefind/components/Search.astro';
 ---
 
-<BaseLayout title="Search">
-  <h1>Search</h1>
-  <Search id="search" className="pagefind-ui" uiOptions={{ showImages: false }} />
+<BaseLayout title="Search" description="ノートを全文検索">
+  <h1 class="mb-6 text-3xl font-bold">Search</h1>
+  <div class="pagefind-ui grid gap-4">
+    <PagefindConfig />
+    <pagefind-input placeholder="キーワードを入力"></pagefind-input>
+    <div class="flex flex-wrap gap-2">
+      <pagefind-filter-dropdown filter="カテゴリ" label="カテゴリ"></pagefind-filter-dropdown>
+      <pagefind-filter-dropdown filter="形式" label="形式"></pagefind-filter-dropdown>
+    </div>
+    <pagefind-summary></pagefind-summary>
+    <pagefind-results></pagefind-results>
+  </div>
 </BaseLayout>

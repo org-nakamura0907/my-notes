@@ -18,6 +18,15 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'hover',
   },
+  markdown: {
+    shikiConfig: {
+      // ライト/ダークの両テーマを出力し、CSS 側で切り替える（src/styles/global.css）
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark',
+      },
+    },
+  },
   integrations: [mdx(), react(), sitemap(), pagefind()],
   vite: {
     plugins: [tailwindcss()],

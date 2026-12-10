@@ -1,0 +1,25 @@
+---
+import type { Note } from '../lib/queries';
+import NoteCard from './NoteCard.astro';
+
+interface Props {
+  notes: Note[];
+  showCategory?: boolean;
+}
+
+const { notes, showCategory = true } = Astro.props;
+---
+
+{
+  notes.length > 0 ? (
+    <ul class="grid gap-4">
+      {notes.map((note) => (
+        <li>
+          <NoteCard note={note} showCategory={showCategory} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="text-zinc-600 dark:text-zinc-400">まだノートがありません。</p>
+  )
+}

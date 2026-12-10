@@ -1,0 +1,50 @@
+---
+import { selectSeries } from '@/features/notes/lib/notes';
+import { notePath } from '@/features/notes/lib/paths';
+import { getNotes, getSeriesList, type Note, type Series } from '@/features/notes/lib/queries';
+import CategoryBadge from '@/features/notes/ui/CategoryBadge.astro';
+import FormatBadge from '@/features/notes/ui/FormatBadge.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return (await getSeriesList())
+    .map((series) => ({ series, notes: selectSeries(notes, series.id) }))
+    .filter(({ notes }) => notes.length > 0)
+    .map(({ series, notes }) => ({ params: { id: series.id }, props: { series, notes } }));
+}
+
+interface Props {
+  series: Series;
+  notes: Note[];
+}
+
+const { series, notes } = Astro.props;
+---
+
+<BaseLayout title={series.data.title} description={series.data.description}>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">シリーズ</p>
+  <h1 class="mb-2 text-3xl font-bold">{series.data.title}</h1>
+  <p class="mb-8 text-zinc-700 dark:text-zinc-300">{series.data.description}</p>
+  <ol class="grid gap-4">
+    {
+      notes.map((note, i) => (
+        <li class="flex gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+          <span class="text-2xl font-bold text-zinc-500 dark:text-zinc-400" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <div class="mb-1 flex flex-wrap items-center gap-2">
+              <CategoryBadge id={note.data.category} />
+              <FormatBadge format={note.data.format} />
+            </div>
+            <a href={notePath(note.id)} class="text-lg font-bold underline">
+              {note.data.title}
+            </a>
+            <p class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{note.data.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>
