@@ -113,13 +113,26 @@ const fullTitle = `${data.title} | ${SITE.title}`;
     </div>
     <script>
       import Reveal from 'reveal.js';
+      import { findSlideTarget } from '@/features/notes/lib/slideHash';
+
+      // URL のハッシュ（検索結果の #chmod や #/8/3）が指すスライドを、DOM が組み替えられる前に求めておく
+      const initial = findSlideTarget(location.hash);
+      if (initial) {
+        // 通常表示では reveal.js がこのハッシュを読んで該当スライドから表示する
+        history.replaceState(history.state, '', `#/${initial.h}/${initial.v}`);
+      }
 
       const deck = new Reveal({
         hash: true,
         slideNumber: true,
         transition: 'slide',
       });
-      deck.initialize();
+      deck.initialize().then(() => {
+        // スマホ幅のスクロール表示ではハッシュが反映されないため、対象のページまでスクロールする
+        if (initial && deck.isScrollView()) {
+          initial.slide.closest('.scroll-page')?.scrollIntoView();
+        }
+      });
 
       const backLink = document.getElementById('js-back-link');
       backLink?.addEventListener('click', (e) => {
