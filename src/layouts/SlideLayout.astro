@@ -1,9 +1,7 @@
 ---
 import 'reveal.js/reveal.css';
 import 'reveal.js/theme/black.css';
-import type { Neighbors } from '@/features/notes/lib/notes';
-import { categoryPath, notePath, seriesPath, tagPath } from '@/features/notes/lib/paths';
-import type { Note, Series } from '@/features/notes/lib/queries';
+import type { Note } from '@/features/notes/lib/queries';
 import PagefindFilters from '@/features/notes/ui/PagefindFilters.astro';
 import { getCategory } from '@/shared/config/categories';
 import { SITE } from '@/shared/config/site';
@@ -13,11 +11,9 @@ import Seo from '@/shared/ui/Seo.astro';
 
 interface Props {
   note: Note;
-  series?: Series | undefined;
-  neighbors: Neighbors<Note>;
 }
 
-const { note, series, neighbors } = Astro.props;
+const { note } = Astro.props;
 const { data } = note;
 const category = getCategory(data.category);
 const fullTitle = `${data.title} | ${SITE.title}`;
@@ -88,24 +84,6 @@ const fullTitle = `${data.title} | ${SITE.title}`;
         font-size: 0.6em;
         color: rgba(255, 255, 255, 0.7);
       }
-      .reveal .note-about {
-        font-size: 0.55em;
-        text-align: left;
-      }
-      .reveal .note-about h2 {
-        text-align: center;
-      }
-      .reveal .note-about dt {
-        font-weight: bold;
-        margin-top: 0.75em;
-      }
-      .reveal .note-about dd {
-        margin-left: 1em;
-      }
-      .reveal .note-about ul {
-        display: block;
-        margin: 0;
-      }
     </style>
   </head>
   <body>
@@ -131,65 +109,6 @@ const fullTitle = `${data.title} | ${SITE.title}`;
         </section>
 
         <slot />
-
-        {/* まとめスライド（フロントマターから生成） */}
-        <section class="note-about" data-pagefind-ignore>
-          <h2>このスライドについて</h2>
-          <dl>
-            <dt>カテゴリ</dt>
-            <dd><a href={categoryPath(category.id)}>{category.icon} {category.label}</a></dd>
-            {
-              data.tags.length > 0 && (
-                <>
-                  <dt>タグ</dt>
-                  <dd>
-                    {data.tags.map((tag, i) => (
-                      <>
-                        {i > 0 && ' / '}
-                        <a href={tagPath(tag)}>#{tag}</a>
-                      </>
-                    ))}
-                  </dd>
-                </>
-              )
-            }
-            {
-              series && (
-                <>
-                  <dt>シリーズ</dt>
-                  <dd>
-                    <a href={seriesPath(series.id)}>{series.data.title}</a>
-                    {neighbors.prev && (
-                      <div>
-                        ← 前: <a href={notePath(neighbors.prev.id)}>{neighbors.prev.data.title}</a>
-                      </div>
-                    )}
-                    {neighbors.next && (
-                      <div>
-                        次: <a href={notePath(neighbors.next.id)}>{neighbors.next.data.title}</a> →
-                      </div>
-                    )}
-                  </dd>
-                </>
-              )
-            }
-            {
-              data.references.length > 0 && (
-                <>
-                  <dt>参考文献</dt>
-                  <dd>
-                    <ul>
-                      {data.references.map((ref) => (
-                        <li>{ref.url ? <a href={ref.url}>{ref.title}</a> : ref.title}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </>
-              )
-            }
-          </dl>
-          <p><a href={withBase('/')}>トップへ戻る</a></p>
-        </section>
       </div>
     </div>
     <script>

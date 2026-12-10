@@ -25,7 +25,7 @@ const series = note.data.series ? await getSeries(note.data.series.id) : undefin
 
 {
   note.data.format === 'slide' ? (
-    <SlideLayout note={note} series={series} neighbors={neighbors}>
+    <SlideLayout note={note}>
       <Content />
     </SlideLayout>
   ) : (

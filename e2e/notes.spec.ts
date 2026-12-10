@@ -22,17 +22,6 @@ test('スライドが reveal.js で表示され、コードがハイライトさ
   await expect(page.locator('pre.astro-code').first()).toBeAttached();
 });
 
-test('スライドの最後にノートの情報が表示される', async ({ page }) => {
-  await page.goto('notes/linux-basics-and-commands');
-  await expect(page.locator('.reveal.ready')).toBeAttached();
-  // 最後のスライドへ移動（表示中以外のスライドは aria-hidden になる）
-  await page.keyboard.press('End');
-  const about = page.locator('section.note-about');
-  await expect(about.getByRole('heading', { name: 'このスライドについて' })).toBeVisible();
-  await expect(about.getByRole('link', { name: '#linux' })).toBeVisible();
-  await expect(about.getByRole('link', { name: 'Linux', exact: true })).toBeVisible();
-});
-
 test('シリーズページにノートが順番に並ぶ', async ({ page }) => {
   await page.goto('series/linux');
   await expect(page.getByRole('heading', { level: 1, name: 'Linux' })).toBeVisible();

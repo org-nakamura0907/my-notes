@@ -36,7 +36,7 @@ series: linux # 任意。src/content/series.yaml の id
 seriesOrder: 1 # series を指定した場合は必須
 date: 2026-12-09
 updated: 2026-12-10 # 任意
-references: # 任意
+references: # 任意。記事の末尾に表示する（スライドでは表示しない）
   - title: 参考資料の名前
     url: https://example.com
 draft: false # true にすると本番ビルドから除外（開発サーバーでは表示）
@@ -54,7 +54,8 @@ draft: false # true にすると本番ビルドから除外（開発サーバー
 
 ### スライド（`format: slide`）の書き方
 
-- タイトルスライドと最後の「このスライドについて」スライドはフロントマターから自動生成されるので、本文には書きません
+- タイトルスライドはフロントマター（`title`・`category`・`date`）から自動生成されるので、本文には書きません
+- 参考文献はフロントマターの `references` ではなく、使ったスライドの本文に書きます
 - スライドは `<section>` で区切ります。`<section>` を入れ子にすると縦方向のスライドになります
 - `<section>` の内側は Markdown で書けます。タグと Markdown の間には空行を入れます
 - コードは fenced code（` ```bash `）で書きます。ビルド時に Shiki でハイライトされます
