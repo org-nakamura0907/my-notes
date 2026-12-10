@@ -5,7 +5,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 
 <BaseLayout title="Search" description="ノートを全文検索">
   <h1 class="mb-6 text-3xl font-bold">Search</h1>
-  <div class="pagefind-ui grid gap-4">
+  {/* 列幅を親要素に合わせる（検索結果の抜粋が nowrap のため、auto だと横にはみ出す） */}
+  <div class="pagefind-ui grid grid-cols-[minmax(0,1fr)] gap-4">
     <PagefindConfig />
     <pagefind-input placeholder="キーワードを入力"></pagefind-input>
     <div class="flex flex-wrap gap-2">
