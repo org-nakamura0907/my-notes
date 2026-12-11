@@ -33,3 +33,32 @@ test('ダークモード時に Pagefind UI のダーク色が適用される', a
     .evaluate((el) => getComputedStyle(el).getPropertyValue('--pf-background').trim());
   expect(bg).toBe('#1a1a1a');
 });
+
+test('スマホ幅で検索結果が横にはみ出さない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('search');
+  await page.getByRole('searchbox', { name: 'このサイトを検索' }).fill('chmod');
+  await expect(page.locator('pagefind-results').getByRole('link').first()).toBeVisible({
+    timeout: 10_000,
+  });
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+});
+
+for (const [label, viewport] of [
+  ['PC 幅（通常のスライド表示）', { width: 1200, height: 800 }],
+  ['スマホ幅（スクロール表示）', { width: 390, height: 844 }],
+] as const) {
+  test(`${label}で検索結果の見出しから該当スライドに遷移できる`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('search');
+    await page.getByRole('searchbox', { name: 'このサイトを検索' }).fill('chmod');
+    // 見出し単位の検索結果（ページ内の #chmod へのリンク）
+    await page.locator('pagefind-results a[href$="#chmod"]').click();
+    await expect(page).toHaveURL(/\/notes\/linux-basics-and-commands/);
+    await expect(page.locator('h2#chmod')).toBeInViewport();
+  });
+}
