@@ -1,0 +1,449 @@
+---
+title: Linuxコマンド入門
+description: プロセス管理・ユーザー管理・ネットワーク・サービス管理など、Linuxを扱ううえで必要なコマンドを広く扱う入門スライド
+format: slide
+category: tech
+tags: [linux, cli]
+series: linux
+seriesOrder: 2
+date: 2026-12-11
+---
+
+{/* アジェンダ */}
+<section>
+
+## アジェンダ
+
+1. ファイル検索・リンク
+2. テキスト処理
+3. アーカイブ・圧縮
+4. プロセス管理
+5. システム情報
+6. ユーザー管理
+7. サービス管理
+8. ネットワーク
+
+</section>
+
+{/* ファイル検索・リンク */}
+<section>
+<section>
+
+## ファイル検索・リンク
+
+</section>
+<section>
+
+## find
+
+条件を指定してファイルを検索する
+
+```bash
+$ find /home -name "*.txt"        # 拡張子で検索
+$ find /var/log -name "*.log" -mtime -7   # 7日以内に変更されたもの
+$ find /var/log -name "*.log" -mtime +30  # 30日以上変更されていないもの
+$ find . -type d                  # ディレクトリのみ
+$ find . -type f -size +1M        # 1MB以上のファイル
+$ find . -maxdepth 1 -mindepth 1  # 直下のファイル・ディレクトリのみ
+```
+
+</section>
+<section>
+
+## ln
+
+リンクを作成する
+
+```bash
+ln [オプション] リンク元 リンク名
+```
+
+```bash
+$ ln memo.txt memo_hard.txt          # ハードリンク
+$ ln -sn memo.txt memo_soft.txt      # シンボリックリンク
+$ ln -snf /new/target memo_soft.txt  # リンク先を差し替え（-f で既存を上書き）
+```
+
+- **ハードリンク** — 同じファイルの別名。元ファイルを削除しても残る
+- **シンボリックリンク** — パスへの参照。元ファイルがなくなるとリンク切れになる
+
+</section>
+</section>
+
+{/* テキスト処理 */}
+<section>
+<section>
+
+## テキスト処理
+
+</section>
+<section>
+
+## sort / uniq
+
+```bash
+$ sort names.txt              # 昇順
+$ sort -r names.txt           # 降順
+$ sort -n numbers.txt         # 数値として並び替え
+
+$ sort names.txt | uniq       # 重複行を除去（sort後に使う）
+$ sort names.txt | uniq -c    # 重複行をカウント
+
+$ grep "ERROR" app.log | sort | uniq -c | sort -rn  # エラーの種類別に件数を集計（多い順）
+```
+
+</section>
+<section>
+
+## wc
+
+```bash
+$ wc -l memo.txt              # 行数を表示
+
+$ find . -name "*.log" | wc -l  # 特定拡張子のファイル数を数える
+$ grep "ERROR" app.log | wc -l  # エラーの件数を数える
+```
+
+</section>
+</section>
+
+{/* アーカイブ・圧縮 */}
+<section>
+<section>
+
+## アーカイブ・圧縮
+
+</section>
+<section>
+
+## アーカイブと圧縮
+
+- **アーカイブ** — 複数ファイルを1つにまとめること（`tar`）
+- **圧縮** — ファイルサイズを小さくすること（`gzip`）
+
+`tar` 単体では圧縮しない。`gzip` と組み合わせることで圧縮アーカイブになる
+
+</section>
+<section>
+
+## tar
+
+複数ファイルを1つにまとめる
+
+```bash
+$ tar -cf archive.tar dir/            # アーカイブ作成
+$ tar -tf archive.tar                 # 内容を確認
+
+$ tar -xf archive.tar                 # 展開
+$ tar -xf archive.tar -C /tmp/        # 展開先を指定
+```
+
+</section>
+<section>
+
+## gzip
+
+ファイルを圧縮する
+
+```bash
+$ gzip memo.txt                         # 圧縮 → memo.txt.gz（元ファイルは削除される）
+$ gzip -k memo.txt                      # 圧縮（元ファイルを残す）
+$ gzip -c memo.txt > /tmp/memo.txt.gz   # 圧縮先を指定
+
+$ gunzip memo.txt.gz                    # 解凍
+$ gunzip -c memo.txt.gz > /tmp/memo.txt # 解凍先を指定
+```
+
+tarと組み合わせた圧縮アーカイブ
+
+```bash
+$ tar -czf archive.tar.gz dir/   # gzip で圧縮
+$ tar -xzf archive.tar.gz        # 展開
+```
+
+</section>
+</section>
+
+{/* プロセス管理 */}
+<section>
+<section>
+
+## プロセス管理
+
+</section>
+<section>
+
+## ps
+
+実行中のプロセスを確認する
+
+```bash
+$ ps                          # 自分のプロセスを表示
+$ ps aux                      # 全プロセスを詳細表示
+$ ps aux | grep nginx         # 特定プロセスを探す
+```
+
+</section>
+<section>
+
+## top
+
+プロセスをリアルタイムで監視する
+
+```bash
+$ top      # 起動
+
+# 起動中の操作
+# q — 終了
+# P — CPU使用率順に並び替え
+# M — メモリ使用率順に並び替え
+# k — kill（PIDを入力）
+# u — 特定ユーザーのプロセスのみ表示
+# h — ヘルプ
+```
+
+</section>
+<section>
+
+## kill
+
+プロセスにシグナルを送る
+
+```bash
+$ kill 1234                   # プロセスID 1234 に終了を要求
+$ kill -9 1234                # 強制終了
+
+# ps aux で PID を確認してから kill する
+$ ps aux | grep nginx
+user 1234 0.0 0.0 ... nginx
+$ kill 1234
+```
+
+</section>
+<section>
+
+## jobs / bg / fg
+
+バックグラウンド実行を管理する
+
+```bash
+$ sleep 60 &                  # & でバックグラウンド起動（例として sleep を使用）
+$ jobs                        # ジョブ一覧
+$ bg %1                       # Ctrl+Z で停止したジョブ1 をバックグラウンドで再開
+$ fg %1                       # ジョブ1 をフォアグラウンドに戻す
+```
+
+</section>
+</section>
+
+{/* システム情報 */}
+<section>
+<section>
+
+## システム情報
+
+</section>
+<section>
+
+## df / du
+
+ディスク使用量を確認する
+
+```bash
+$ df -h                       # ファイルシステムの空き容量を表示
+
+$ du -h memo.txt              # ファイルのサイズを表示
+$ du -sh documents/           # ディレクトリの合計サイズ
+
+$ du -sh documents/* | sort -hr | head -10  # documents/ 内をサイズの大きい順に表示
+```
+
+</section>
+<section>
+
+## free / uname
+
+```bash
+$ free -h                     # メモリ使用量を表示
+
+$ uname -a                    # 全情報を表示
+$ uname -r                    # カーネルバージョンのみ
+$ uname -m                    # アーキテクチャを表示（x86_64 など）
+```
+
+</section>
+</section>
+
+{/* ユーザー管理 */}
+<section>
+<section>
+
+## ユーザー管理
+
+</section>
+<section>
+
+## whoami / id
+
+```bash
+$ whoami                      # 現在のユーザー名を表示
+
+$ id                          # 自分のUID・GID・グループを表示
+$ id user                     # 特定ユーザーの情報
+```
+
+</section>
+<section>
+
+## su / sudo
+
+```bash
+# 切り替え先ユーザーのパスワードが必要
+$ su                          # root に切り替え
+$ su username                 # 別ユーザーに切り替え
+$ su - username               # 環境変数・ホームディレクトリも切り替える
+
+# 自分のパスワードが必要
+$ sudo コマンド               # root 権限でコマンドを実行
+$ sudo -E コマンド            # 自分の環境変数を引き継いで root 権限で実行
+$ sudo -i                     # root のシェルを起動
+```
+
+</section>
+<section>
+
+## useradd / passwd
+
+```bash
+$ sudo useradd user                      # ユーザーを作成
+$ sudo useradd -m user                   # ホームディレクトリも作成
+$ sudo useradd -m -s /bin/bash user      # シェルも指定
+$ sudo useradd -r -s /sbin/nologin user  # ログイン不可のシステムユーザーを作成
+
+$ sudo passwd user                       # パスワードを設定・変更
+```
+
+**システムユーザー** — プログラムを実行するために作られるユーザー
+
+</section>
+<section>
+
+## groupadd / usermod
+
+```bash
+$ sudo groupadd group           # グループを作成
+$ sudo usermod -aG group user   # ユーザーをグループに追加
+```
+
+</section>
+<section>
+
+## chown / chgrp
+
+ファイルの所有者・グループを変更する
+
+```bash
+$ sudo chown user memo.txt        # 所有者を変更
+$ sudo chown user:group memo.txt  # 所有者とグループを変更
+$ sudo chown -R user documents/   # ディレクトリ配下を再帰的に変更
+
+$ sudo chgrp group memo.txt       # グループのみ変更
+```
+
+</section>
+</section>
+
+{/* サービス管理 */}
+<section>
+<section>
+
+## サービス管理
+
+</section>
+<section>
+
+## systemctl
+
+サービスを管理する
+
+```bash
+$ systemctl list-units --type=service          # 起動中のサービス一覧
+$ systemctl list-units --type=service -a       # 全サービス一覧（停止中含む）
+
+$ systemctl status nginx          # サービスの状態を確認
+$ sudo systemctl start nginx      # 起動
+$ sudo systemctl stop nginx       # 停止
+$ sudo systemctl restart nginx    # 再起動
+
+$ sudo systemctl enable nginx     # OS起動時に自動起動を有効化
+$ sudo systemctl disable nginx    # 自動起動を無効化
+```
+
+</section>
+<section>
+
+## journalctl
+
+systemd のログを確認する
+
+```bash
+$ journalctl                      # 全ログを表示
+$ journalctl -u nginx             # 特定サービスのログ
+$ journalctl -u nginx -f          # リアルタイムで監視
+```
+
+</section>
+</section>
+
+{/* ネットワーク */}
+<section>
+<section>
+
+## ネットワーク
+
+</section>
+<section>
+
+## ping
+
+疎通確認をする
+
+```bash
+$ ping example.com                # 疎通確認（Ctrl+C で停止）
+$ ping -c 4 example.com           # 4回送信して終了
+```
+
+</section>
+<section>
+
+## ip
+
+ネットワーク情報を確認・設定する
+
+```bash
+$ ip a                            # IPアドレスを確認
+$ ip a show eth0                  # 特定インターフェースを確認
+$ ip route                        # ルーティングテーブルを確認
+```
+
+</section>
+<section>
+
+## ssh
+
+リモートサーバーに接続する
+
+```bash
+# 鍵の生成と登録
+$ ssh-keygen -t ed25519                               # 鍵ペアを生成
+$ ssh-copy-id -i ~/.ssh/id_ed25519.pub user@hostname  # 公開鍵をサーバーに登録
+```
+
+```bash
+$ ssh user@hostname                       # パスワード認証で接続
+$ ssh -p 2222 user@hostname               # ポートを指定
+$ ssh -i ~/.ssh/id_ed25519 user@hostname  # 鍵認証で接続
+```
+
+</section>
+</section>
