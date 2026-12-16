@@ -5,6 +5,7 @@ import CategoryBadge from '@/features/notes/ui/CategoryBadge.astro';
 import PagefindFilters from '@/features/notes/ui/PagefindFilters.astro';
 import SeriesNav from '@/features/notes/ui/SeriesNav.astro';
 import TagList from '@/features/notes/ui/TagList.astro';
+import { SITE } from '@/shared/config/site';
 import { formatDate } from '@/shared/lib/date';
 import BaseLayout from './BaseLayout.astro';
 
@@ -35,6 +36,9 @@ const { data } = note;
       </div>
       <h1 class="text-3xl font-bold">{data.title}</h1>
       <p class="mt-2 text-zinc-700 dark:text-zinc-300">{data.description}</p>
+      <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400" data-pagefind-ignore>
+        {SITE.disclaimer}
+      </p>
       <div class="mt-3">
         <TagList tags={data.tags} />
       </div>
