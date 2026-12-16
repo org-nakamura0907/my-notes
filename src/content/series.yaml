@@ -2,3 +2,6 @@
 linux:
   title: Linux
   description: Linuxの基本操作から順に学ぶシリーズ
+english-grammar:
+  title: 英文法
+  description: 品詞や文型など、英文法の基本を順に整理するシリーズ
