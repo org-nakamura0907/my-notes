@@ -1,0 +1,6 @@
+# 間接依存の脆弱性対応（上流が修正版に追従するまでの一時的な引き上げ）
+overrides:
+  # @tailwindcss/typography が 6.0.10 を固定で指定している（GHSA-rj75-hqrm-r3gf）
+  postcss-selector-parser@6: ^6.1.5
+  # svgo（astro 経由）が css-what ^7 を指定している（GHSA-2xp8-p559-r942 ほか）
+  css-what@7: ^8.1.0
