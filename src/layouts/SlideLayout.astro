@@ -84,6 +84,16 @@ const fullTitle = `${data.title} | ${SITE.title}`;
         font-size: 0.6em;
         color: rgba(255, 255, 255, 0.7);
       }
+      /* 注記はメタ情報より控えめに表示する */
+      .reveal .note-disclaimer {
+        margin-top: 2em;
+        font-size: 0.4em;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      /* スマホ幅のスクロール表示ではスライド全体が縮小されるため、読める大きさに戻す */
+      .reveal-scroll .reveal .note-disclaimer {
+        font-size: 0.6em;
+      }
     </style>
   </head>
   <body>
@@ -106,6 +116,7 @@ const fullTitle = `${data.title} | ${SITE.title}`;
               )
             }
           </p>
+          <p class="note-disclaimer" data-pagefind-ignore>{SITE.disclaimer}</p>
         </section>
 
         <slot />
